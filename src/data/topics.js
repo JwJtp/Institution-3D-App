@@ -1,6 +1,7 @@
+import { SCIENCE_9_10 } from './science910.js';
 const Q = (q, o, a, why) => ({ q, o, a, why });
 // NCERT / CBSE aligned. cls = class, ch = chapter reference
-export const TOPICS = [
+const BASE_TOPICS = [
   { id: 'flower', model: 'flower', cls: 6, ch: 'Getting to Know Plants', title: 'Parts of a Flower', hue: '#ff7fb0', icon: '🌸',
     summary: 'A flower is the reproductive part of a plant. Its four whorls — sepals, petals, stamens and pistil — each have a job in making seeds.',
     learn: ['Calyx (sepals) protects the bud; corolla (petals) attracts insects.', 'Stamen = anther + filament (male part). Pistil = stigma + style + ovary (female part).', 'Ovules inside the ovary become seeds; the ovary becomes the fruit.'],
@@ -25,7 +26,7 @@ export const TOPICS = [
     summary: 'Fertilisation joins sperm and ovum to form a zygote. Repeated cell division then forms a ball of cells that implants in the uterus.',
     learn: ['Internal fertilisation in humans happens in the oviduct.', 'Zygote → cleavage → morula → blastocyst → implantation.', 'Cleavage is cell division with no growth.'],
     quiz: [Q('Fertilisation in humans normally occurs in the…', ['Uterus', 'Fallopian tube', 'Vagina', 'Ovary'], 1, 'The ampulla of the oviduct.'), Q('The fertilised egg is called a…', ['Gamete', 'Zygote', 'Foetus', 'Larva'], 1, 'Zygote = fused sperm and egg.'), Q('A hollow ball of cells is a…', ['Morula', 'Blastocyst', 'Zygote', 'Gastrula'], 1, 'The blastocyst has an inner cell mass.'), Q('Implantation occurs in the…', ['Oviduct', 'Endometrium', 'Ovary', 'Cervix'], 1, 'The embryo embeds in the uterine lining.')] },
-  { id: 'plantCell', model: 'plantCell', cls: 9, ch: 'The Fundamental Unit of Life', title: 'Plant Cell', hue: '#7fe08a', icon: '🌿',
+  { id: 'plantCell', model: 'plantCell', cls: 9, ch: 'Cell: The Building Block of Life', title: 'Plant Cell', hue: '#7fe08a', icon: '🌿',
     summary: 'Plant cells have a rigid cell wall, a large central vacuole and plastids such as chloroplasts which animal cells lack.',
     learn: ['Cell wall (cellulose) gives shape and support.', 'Large vacuole keeps the cell turgid.', 'Chloroplasts make food by photosynthesis.'],
     quiz: [Q('The cell wall in plants is made of…', ['Chitin', 'Cellulose', 'Protein', 'Lipid'], 1, 'Cellulose fibres form the wall.'), Q('Which is absent in animal cells?', ['Mitochondria', 'Ribosomes', 'Chloroplasts', 'Nucleus'], 2, 'Only plants (and algae) have chloroplasts.'), Q('The large central space in a plant cell is the…', ['Vacuole', 'Nucleus', 'Golgi', 'ER'], 0, 'It holds cell sap.'), Q('Plastids containing chlorophyll are…', ['Chromoplasts', 'Leucoplasts', 'Chloroplasts', 'Amyloplasts'], 2, 'Chloroplasts are green.')] },
@@ -98,9 +99,16 @@ export const TOPICS = [
     learn: ['Embryo sac is 7-celled and 8-nucleate.', 'Syngamy → zygote (2n); triple fusion → PEN (3n).', 'Zygote → embryo; PEN → endosperm.'],
     quiz: [Q('Triple fusion forms…', ['Zygote', 'PEN (3n)', 'Egg', 'Synergid'], 1, 'Primary endosperm nucleus.'), Q('Cells in a mature embryo sac?', ['4', '7', '8', '3'], 1, '7 cells, 8 nuclei.'), Q('Double fertilisation is found in…', ['Angiosperms', 'Gymnosperms', 'Bryophytes', 'Algae'], 0, 'Only angiosperms.'), Q('Endosperm is…', ['Triploid', 'Diploid', 'Haploid', 'Tetraploid'], 0, '3n.')] },
 ];
+// Biology topics keep their order; Class 9 & 10 Biology, Chemistry and Physics are added after them.
+export const TOPICS = [...BASE_TOPICS.map((t) => ({ sub: 'bio', ...t })), ...SCIENCE_9_10];
+export const SUBJECTS = [
+  { id: 'bio', name: 'Biology', icon: '🧬', hue: '#5ee6c8' },
+  { id: 'che', name: 'Chemistry', icon: '🧪', hue: '#b27cff' },
+  { id: 'phy', name: 'Physics', icon: '⚛️', hue: '#6aa8ff' },
+];
+export const subName = (id) => (SUBJECTS.find((x) => x.id === id) || SUBJECTS[0]).name;
+if (typeof window !== 'undefined') window.__INST_TOPICS = TOPICS; // shared with public/campus.js (video lessons, assignments)
 export const CLASSES = [6, 7, 8, 9, 10, 11, 12];
 export const COMING = [
-  { id: 'phy', name: 'Physics', icon: '⚛️', hue: '#6aa8ff', topics: ['Motion & Force', 'Light & Optics', 'Electricity', 'Waves', 'Modern Physics'] },
-  { id: 'che', name: 'Chemistry', icon: '🧪', hue: '#b27cff', topics: ['Atoms & Molecules', 'Periodic Table', 'Bonding', 'Organic', 'Reactions'] },
   { id: 'mat', name: 'Maths', icon: '📐', hue: '#ffcf5c', topics: ['Geometry', 'Algebra', 'Trigonometry', 'Calculus', 'Vectors'] },
 ];
