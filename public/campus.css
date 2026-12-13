@@ -151,3 +151,21 @@ html.campus-open,html.campus-open body{overflow:hidden}
 .cx-cap-p{font-size:14px;line-height:1.5;color:#c7d2ee}
 html.cx-touring .v-left,html.cx-touring .v-right,html.cx-touring .v-dock,html.cx-touring .v-info,html.cx-touring .v-hint,html.cx-touring #cx-vchip{display:none!important}
 @media(max-width:640px){#cx-video.live .cx-vbox{width:calc(100% - 8px)}.cx-cap-h{font-size:19px}.cx-cap-p{font-size:13px}}
+
+/* Minimised 3D lesson: a slim caption bar, the lesson keeps playing */
+.cx-vhead-btns{display:flex;gap:8px;align-items:center;flex-shrink:0}
+#cx-video:not(.live) .cx-minibtn{display:none}
+#cx-video.live.mini .cx-vbox{width:min(600px,calc(100% - 24px));padding:8px 12px;gap:4px;border-radius:16px}
+#cx-video.live.mini .cx-vhead{align-items:center}
+#cx-video.live.mini .cx-vhead h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#cx-video.live.mini .cx-vhead .cx-btn{padding:5px 10px;font-size:12px}
+#cx-video.live.mini .cx-vsrc,#cx-video.live.mini .cx-saverow,#cx-video.live.mini .cx-live-tip,#cx-video.live.mini #cx-vspeed,#cx-video.live.mini .cx-bigbtn,#cx-video.live.mini .cx-cap .eyebrow{display:none!important}
+#cx-video.live.mini .cx-vbox>.cx-row:not(.cx-saverow){display:none}
+#cx-video.live.mini .cx-cap{flex-direction:row;gap:6px;align-items:baseline;min-width:0}
+#cx-video.live.mini .cx-cap-h{font-size:15px;flex-shrink:0}
+#cx-video.live.mini .cx-cap-h:not(:empty)::after{content:' ·';color:#5ee6c8}
+#cx-video.live.mini .cx-cap-p{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cx-video.live.mini .cx-ctrls{gap:8px}
+#cx-video.live.mini .cx-play{width:34px;height:34px;flex-shrink:0}
+#cx-video.live.mini .cx-ctrls .cx-btn{padding:5px 10px;font-size:12px}
+@media(max-width:640px){#cx-video.live.mini .cx-vbox{width:calc(100% - 8px)}#cx-video.live.mini .cx-cap{flex-direction:column;gap:0}#cx-video.live.mini .cx-cap-h:not(:empty)::after{content:''}}
