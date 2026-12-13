@@ -115,3 +115,13 @@ textarea{width:100%;margin:14px 0;padding:12px;border-radius:12px;border:1px sol
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:760px){.mg{grid-template-columns:repeat(3,1fr)}.fg-formula{font-size:17px}.who{display:none}.subbar .fm-link{margin-left:0}}
 .fm-play{left:0!important;margin:0 auto!important}
+
+/* Hideable info card */
+.v-info{padding-right:84px}
+.v-info-x{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#d6def2;font:600 12px var(--sans,inherit);cursor:pointer}
+.v-info-x:hover{background:rgba(94,230,200,.18);border-color:rgba(94,230,200,.5);color:#fff}
+.v-info-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:999px;z-index:4;cursor:pointer;color:#d6def2;font-size:13px;border:1px solid rgba(255,255,255,.14)}
+.v-info-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.v-info-pill b{padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#5ee6c8,#7cc4ff);color:#06121a;font-size:12px}
+.v-info-pill:hover{border-color:rgba(94,230,200,.5)}
+@media(max-width:860px){.v-info-pill{bottom:92px}.v-info-pill span{max-width:150px}}

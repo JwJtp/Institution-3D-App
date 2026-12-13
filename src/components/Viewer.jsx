@@ -16,6 +16,7 @@ const Icon = ({ n }) => ({
   tour: <path d="M5 4v17M5 5h12l-2 4 2 4H5" />,
   back: <path d="M15 5l-7 7 7 7" />,
   play: <path d="M8 5v14l11-7z" />,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
 }[n]);
 export const Ico = ({ n, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><Icon n={n} /></svg>;
 
@@ -39,6 +40,8 @@ export default function Viewer({ topic, go }) {
   const [vals, setVals] = useState({}), [hud, setHud] = useState(null), [auto, setAuto] = useState([]);
   const [fx, setFx] = useState({ explode: 0, xray: false, labels: false, slice: false, sliceV: 0.5, rotate: false });
   const [tab, setTab] = useState('explore'), [tour, setTour] = useState(-1), [panel, setPanel] = useState(true);
+  const [infoOpen, setInfoOpenRaw] = useState(() => { try { return localStorage.getItem('inst.infoOpen') !== '0'; } catch { return true; } });
+  const setInfoOpen = (v) => { setInfoOpenRaw(v); try { localStorage.setItem('inst.infoOpen', v ? '1' : '0'); } catch {} };
   const labels = useRef(null);
   const [host, st] = useStage(topic.model, {
     bloom: true, labelsHost: null,
@@ -60,7 +63,7 @@ export default function Viewer({ topic, go }) {
   const setParam = (id, v) => { S().setParam(id, v); setVals((o) => ({ ...o, [id]: v })); };
   const part = parts.find((p) => p.id === sel);
   const hovp = parts.find((p) => p.id === hov);
-  const startTour = () => { setTour(0); S().select(parts[0]?.id); apply({ labels: true }); };
+  const startTour = () => { setInfoOpen(true); setTour(0); S().select(parts[0]?.id); apply({ labels: true }); };
   const stepTour = (d) => { const n = tour + d; if (n < 0 || n >= parts.length) { setTour(-1); S().resetView(); return; } setTour(n); S().select(parts[n].id); };
   const doneAlready = !!s.done[topic.id];
   const same = byClass(topic.cls, topic.sub), next = same[same.findIndex((t) => t.id === topic.id) + 1];
@@ -106,10 +109,16 @@ export default function Viewer({ topic, go }) {
           <button className={fx.rotate ? 'on' : ''} onClick={() => apply({ rotate: !fx.rotate })}><Ico n="spin" /><span>Rotate</span></button>
           <button onClick={startTour} disabled={!parts.length}><Ico n="tour" /><span>Tour</span></button>
           <button onClick={() => S().resetView()}><Ico n="home" /><span>Reset</span></button>
+          <button className={infoOpen ? 'on' : ''} onClick={() => setInfoOpen(!infoOpen)} title={infoOpen ? 'Hide the info card' : 'Show the info card'}><Ico n="info" /><span>Info</span></button>
           <button onClick={() => { const a = document.createElement('a'); a.href = S().screenshot(); a.download = topic.id + '.png'; a.click(); }}><Ico n="cam" /><span>Snap</span></button>
         </div>
-        {(part || hovp || hud) && (
+        {(part || hud) && !infoOpen && (
+          <button className="v-info-pill glass" onClick={() => setInfoOpen(true)} title="Show the info card">
+            <Ico n="info" s={16} /><span>{part ? part.name : hud.title}</span><b>Show info</b>
+          </button>)}
+        {(part || hovp || hud) && (infoOpen || (!part && !hud)) && (
           <div className="v-info glass">
+            {(part || hud) && <button className="v-info-x" onClick={() => setInfoOpen(false)} title="Hide this card to see the full 3D view" aria-label="Hide info card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg><span>Hide</span></button>}
             {part ? <><span className="eyebrow">{tour >= 0 ? `Tour ${tour + 1}/${parts.length}` : 'Selected'}</span><h3>{part.name}</h3><p>{part.info}</p>
               {tour >= 0 && <div className="row"><button className="ghost" onClick={() => stepTour(-1)}>Back</button><button className="cta sm" onClick={() => stepTour(1)}>{tour === parts.length - 1 ? 'Finish' : 'Next part'}</button></div>}</>
               : hud ? <><span className="eyebrow">Now showing</span><h3>{hud.title}</h3>{hud.lines?.map((l, i) => <p key={i}>{l}</p>)}{hud.chart && <HormoneChart day={hud.day} />}
