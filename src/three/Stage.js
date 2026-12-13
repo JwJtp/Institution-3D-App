@@ -24,6 +24,16 @@ function floorTexture() {
   [90, 150, 210].forEach((r) => { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+export function visibleBox(obj) {
+    const box = new THREE.Box3(), b = new THREE.Box3();
+    obj.updateMatrixWorld(true);
+    const walk = (o) => {
+      if (!o.visible || o.userData.noFit || o.isSprite) return;
+      if ((o.isMesh && !o.isInstancedMesh) || o.isPoints) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.union(b); }
+      o.children.forEach(walk);
+    };
+    walk(obj); if (box.isEmpty()) box.setFromObject(obj); return box;
+  }
 let sharedEnv = null;
 function envFor(renderer) {
   if (sharedEnv) return sharedEnv;
@@ -111,20 +121,23 @@ export class Stage {
       const b = new THREE.Box3().setFromObject(p.obj); p.c0 = b.getCenter(new THREE.Vector3()); p.r0 = b.getBoundingSphere(new THREE.Sphere()).radius;
     });
     model.parts.forEach((p) => { if (p.mode !== undefined) p.obj.visible = p.mode === model.mode; });
+    if (model.update) { try { model.update({ ...this.params }, 0, 0, null); } catch (e) { /* first frame will retry */ } }
     this.fit(model);
     this.rebuildPick(); this.buildLabels(); this.applyXray(); this.applySlice();
     model.onParam && Object.keys(this.params).forEach((k) => model.onParam(k, this.params[k], this.params, this));
     this.cb.onModel && this.cb.onModel(this.activeParts());
   }
-  fit(model) {
-    const box = new THREE.Box3().setFromObject(model.group);
+  visibleBox(obj) { return visibleBox(obj); }
+  fit(model, animate = false) {
+    const box = this.visibleBox(model.group);
     const c = box.getCenter(new THREE.Vector3()), s = box.getBoundingSphere(new THREE.Sphere()).radius || 3;
     this.center = c; this.radius = s;
     const d = (s / Math.sin((this.camera.fov * Math.PI) / 360)) * (this.opts.mini ? 0.9 : 1.0) * (model.meta.zoom || 1);
     const dir = new THREE.Vector3(...(model.meta.view || [0.35, 0.22, 1])).normalize();
     this.home = { target: c.clone(), pos: c.clone().add(dir.multiplyScalar(d)) };
     this.controls.minDistance = s * 0.35; this.controls.maxDistance = d * 2.4;
-    this.camera.position.copy(this.home.pos); this.controls.target.copy(c); this.controls.update();
+    if (animate) this.tweenTo(this.home.pos, this.home.target, 0.9);
+    else { this.camera.position.copy(this.home.pos); this.controls.target.copy(c); this.controls.update(); }
     const fl = model.meta.floor !== false;
     this.floor.visible = fl; this.floor.scale.setScalar(s * 3.6); this.floor.position.set(c.x, box.min.y - s * 0.08, c.z);
     this.controls.autoRotateSpeed = 0.7;
@@ -140,6 +153,7 @@ export class Stage {
   setMode(mode) {
     this.model.mode = mode; this.model.parts.forEach((p) => { if (p.mode !== undefined) p.obj.visible = p.mode === mode; });
     this.select(null); this.rebuildPick(); this.buildLabels(); this.applyXray();
+    if (this.model.meta.refit) this.fit(this.model, true);
     this.cb.onModel && this.cb.onModel(this.activeParts());
   }
   /* ---------- parameters & toggles ---------- */
@@ -304,9 +318,11 @@ export function renderThumb(key, build, w = 520, h = 340) {
   }
   let url = '';
   try {
-    const m = build(); TR.scene.add(m.group); m.group.updateMatrixWorld(true);
+    const m = build(); TR.scene.add(m.group);
+    m.parts.forEach((p) => { if (p.mode !== undefined) p.obj.visible = p.mode === m.mode; });
     m.update && m.update(Object.fromEntries(m.params.map((p) => [p.id, p.value])), 1.2, 0.016, null);
-    const box = new THREE.Box3().setFromObject(m.group), c = box.getCenter(new THREE.Vector3()), s = box.getBoundingSphere(new THREE.Sphere()).radius || 3;
+    m.group.updateMatrixWorld(true);
+    const box = visibleBox(m.group), c = box.getCenter(new THREE.Vector3()), s = box.getBoundingSphere(new THREE.Sphere()).radius || 3;
     const d = (s / Math.sin((38 * Math.PI) / 360)) * 0.95 * (m.meta.zoom || 1);
     TR.cam.position.copy(c).add(new THREE.Vector3(...(m.meta.view || [0.35, 0.22, 1])).normalize().multiplyScalar(d)); TR.cam.lookAt(c);
     TR.r.render(TR.scene, TR.cam); url = TR.r.domElement.toDataURL('image/png');

@@ -1310,7 +1310,7 @@
     if (sel) return renderSubjTopic(main, sel);
     const cur = S.subjPick || 'Physics';
     main.append(h('div', { class: 'cx-title' }, h('div', {}, h('span', { class: 'eyebrow', text: 'All subjects' }), h('h1', { html: 'Learn every <em>subject</em>' })),
-      h('p', { class: 'cx-lead', text: 'Biology lives in the 3D library. Physics, Chemistry, Maths, Social Science and Computers are here, each with notes, a quick quiz, a 3D lab and an AI teacher.' })));
+      h('p', { class: 'cx-lead', text: 'Biology, plus the Class 9–10 Chemistry and Physics 3D topics, live in the 3D library. Physics, Chemistry, Maths, Social Science and Computers are here, each with notes, a quick quiz, a 3D lab and an AI teacher.' })));
     const app = appState(), bioDone = Object.keys(app.done || {}).length;
     const cards = h('div', { class: 'cx-subj-cards' },
       h('button', { class: 'cx-subj', type: 'button', style: '--c:' + SUBJ_COL.Biology, onclick: () => { location.hash = '#/library'; } }, h('span', { class: 'ic', text: '🧬' }), h('b', { text: 'Biology' }), h('small', { text: bioDone + ' of ' + C.TOPICS.length + ' 3D topics done · open library' })),
@@ -2149,11 +2149,11 @@
   const STAGES = [['u', 'Understand', '💡'], ['p', 'Practice', '🎯'], ['r', 'Read', '📖'], ['w', 'Write', '✍️'], ['e', 'Execute', '🧪']];
   const BIO_LAB = { flower: 'flower', pollination: 'flower', plantCell: 'microscope', animalCell: 'microscope', heart: 'cockroach', digestive: 'frog', kidney: 'frog', lungs: 'frog' };
   const kwFrom = (pts) => { const stop = new Set('the and with that this from into have has are was were for which their there they them then than also each only more most very when where what into onto over under about after before between because while through'.split(' ')); const ws = pts.join(' ').toLowerCase().match(/[a-z][a-z-]{5,}/g) || []; const seen = []; ws.forEach((w) => { if (!stop.has(w) && !seen.includes(w)) seen.push(w); }); return seen.slice(0, 5); };
-  function bioTopic(t) { return { id: t.id, title: t.title, cls: t.cls, subject: 'Biology', summary: t.summary, points: t.learn || [], quiz: null, lab: BIO_LAB[t.id] || null, bio: true,
+  function bioTopic(t) { return { id: t.id, title: t.title, cls: t.cls, subject: t.sub === 'che' ? 'Chemistry' : t.sub === 'phy' ? 'Physics' : 'Biology', summary: t.summary, points: t.learn || [], quiz: null, lab: BIO_LAB[t.id] || null, bio: true,
     w: ['Explain "' + t.title + '" in your own words. Use the key terms.', kwFrom(t.learn || []), t.summary + ' ' + (t.learn || []).join(' ')],
     iq: (t.learn || []).slice(0, 3).map((l, i) => [i === 2 ? 3 : 2, i === 0 ? 'Write a short note on ' + t.title.toLowerCase() + '.' : 'Explain: ' + l.split(/[:;,(]/)[0].trim() + '.', l]) }; }
   const SUBJ_ALL = () => ['Biology', ...SUBJ_LIST];
-  const topicsOf = (subj) => (subj === 'Biology' ? C.TOPICS.map(bioTopic) : SUBJECTS[subj].topics.map((x) => STOPIC[x[0]]).filter(Boolean));
+  const topicsOf = (subj) => (subj === 'Biology' ? C.TOPICS.filter((t) => t.sub !== 'che' && t.sub !== 'phy').map(bioTopic) : SUBJECTS[subj].topics.map((x) => STOPIC[x[0]]).filter(Boolean));
   const findTopic = (id) => STOPIC[id] || (C.topicOf(id) ? bioTopic(C.topicOf(id)) : null);
   const stState = (id) => (S.study[id] = S.study[id] || {});
   const stageDone = (t, k) => { const s = S.study[t.id] || {}; if (s[k]) return true; if (k === 'p') return t.bio ? !!(appState().done || {})[t.id] : !!(S.subj[t.id] && S.subj[t.id].done); if (k === 'e' && t.lab) return !!(S.labs[t.lab] && S.labs[t.lab].done); return false; };

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStage } from './StageView.jsx';
 import { cycleCurves } from '../three/models/reproduction.js';
-import { TOPICS } from '../data/topics.js';
-import { useStore, completeTopic, byClass, levelOf } from '../store.js';
+import { TOPICS, subName } from '../data/topics.js';
+import { useStore, completeTopic, byClass, levelOf, isUnlocked } from '../store.js';
 import Quiz from './Quiz.jsx';
 
 const Icon = ({ n }) => ({
@@ -63,7 +63,7 @@ export default function Viewer({ topic, go }) {
   const startTour = () => { setTour(0); S().select(parts[0]?.id); apply({ labels: true }); };
   const stepTour = (d) => { const n = tour + d; if (n < 0 || n >= parts.length) { setTour(-1); S().resetView(); return; } setTour(n); S().select(parts[n].id); };
   const doneAlready = !!s.done[topic.id];
-  const next = byClass(topic.cls)[byClass(topic.cls).findIndex((t) => t.id === topic.id) + 1];
+  const same = byClass(topic.cls, topic.sub), next = same[same.findIndex((t) => t.id === topic.id) + 1];
 
   return (
     <div className="viewer">
@@ -72,7 +72,7 @@ export default function Viewer({ topic, go }) {
       </div>
       <div className="v-top glass">
         <button className="ibtn" onClick={() => go('library')} title="Back"><Ico n="back" /></button>
-        <div className="v-title"><span className="eyebrow">Class {topic.cls} · {topic.ch}</span><h2>{topic.title}</h2></div>
+        <div className="v-title"><span className="eyebrow">Class {topic.cls} · {subName(topic.sub)} · {topic.ch}</span><h2>{topic.title}</h2></div>
         <div className="tabs">
           {['explore', 'learn', 'quiz'].map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'explore' ? 'Explore' : t === 'learn' ? 'Learn' : 'Quiz'}</button>)}
         </div>
@@ -121,7 +121,7 @@ export default function Viewer({ topic, go }) {
 
       {tab === 'learn' && (
         <div className="v-sheet glass">
-          <span className="eyebrow">NCERT · Class {topic.cls}</span>
+          <span className="eyebrow">NCERT · Class {topic.cls} · {subName(topic.sub)}</span>
           <h2>{topic.title}</h2>
           <p className="lead">{topic.summary}</p>
           <h4>Key points</h4>
