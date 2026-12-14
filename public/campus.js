@@ -1149,15 +1149,21 @@
     const prog = h('span', { class: 'cx-note' }), recBtn = h('button', { class: 'cx-btn', text: 'Save as video file (.webm)' }), recNote = h('span', { class: 'cx-note' });
     const capE = h('span', { class: 'eyebrow' }), capH = h('b', { class: 'cx-cap-h' }), capP = h('span', { class: 'cx-cap-p' });
     box.closest('#cx-video').classList.add('live'); document.documentElement.classList.add('cx-touring');
-    const big = h('button', { class: 'cx-btn', text: 'Show video screen', title: 'Switch between the live model and the video screen' });
+    const big = h('button', { class: 'cx-btn cx-bigbtn', text: 'Show video screen', title: 'Switch between the live model and the video screen' });
     const screen = h('div', { class: 'cx-screen', hidden: true }, cv);
-    big.onclick = () => { const live = box.closest('#cx-video').classList.toggle('live'); screen.hidden = live; big.textContent = live ? 'Show video screen' : 'Back to live 3D'; document.documentElement.classList.toggle('cx-touring', live); };
+    const wrapEl = box.closest('#cx-video');
+    const mini = h('button', { class: 'cx-btn cx-minibtn', type: 'button' });
+    const setMini = (on) => { if (on && !wrapEl.classList.contains('live')) big.onclick(); wrapEl.classList.toggle('mini', on); mini.textContent = on ? '▴ Expand' : '▾ Minimise'; mini.title = on ? 'Show the full lesson panel' : 'Shrink the panel so you can see the whole 3D model. The lesson keeps teaching.'; mini.setAttribute('aria-expanded', on ? 'false' : 'true'); S.vmini = on; save(); };
+    mini.onclick = () => setMini(!wrapEl.classList.contains('mini'));
+    big.onclick = () => { const live = wrapEl.classList.toggle('live'); screen.hidden = live; big.textContent = live ? 'Show video screen' : 'Back to live 3D'; document.documentElement.classList.toggle('cx-touring', live); if (!live) { wrapEl.classList.remove('mini'); mini.textContent = '▾ Minimise'; } };
+    const head = box.querySelector('.cx-vhead'); if (head) { const closeB = head.querySelector('button'); const grp = h('div', { class: 'cx-vhead-btns' }, mini); head.append(grp); if (closeB) grp.append(closeB); }
+    setMini(!!S.vmini);
     box.append(h('div', { class: 'cx-cap' }, capE, capH, capP), screen, h('div', { class: 'cx-ctrls' }, playBtn, track, time, speed, voice, big),
-      h('div', { class: 'cx-row', style: 'justify-content:space-between' }, prog, h('span', { class: 'cx-row' }, recBtn, recNote)),
+      h('div', { class: 'cx-row cx-saverow', style: 'justify-content:space-between' }, prog, h('span', { class: 'cx-row' }, recBtn, recNote)),
       h('p', { class: 'cx-note cx-live-tip', style: 'margin:0', text: 'Drag the model to turn it, scroll or pinch to zoom, even while the lesson plays. The lesson moves to the next part on its own.' }));
     let lastF = null, last = performance.now(), recording = null;
     const savedEx = st.explode, savedIn = st.__inside;
-    player.cleanup = () => { document.documentElement.classList.remove('cx-touring'); try { setInside(st, !!savedIn); st.setExplode(savedEx || 0); st.select(null); st.resetView(); } catch (e) {} if (recording) recording.cancel = true; };
+    player.cleanup = () => { document.documentElement.classList.remove('cx-touring'); wrapEl.classList.remove('mini', 'live'); try { setInside(st, !!savedIn); st.setExplode(savedEx || 0); st.select(null); st.resetView(); } catch (e) {} if (recording) recording.cancel = true; };
     const icon = () => { playBtn.innerHTML = player && player.playing ? '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>'; };
     const frameAt = (x) => V.F.find((f, i) => x < f.start + f.d || i === V.F.length - 1);
     const draw = () => {
